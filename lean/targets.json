@@ -9,5 +9,33 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-092101-36E9-CloitreVToothpickGeneratingFunctionMahlerEquation",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $a(n)$ be the total number of pieces after $n$ rounds of the V-toothpick growth described below, with $a(0)=0$. Define the ordinary generating series\n$$\nA(z)=\\sum_{n\\ge 0} a(n)z^n.\n$$\nDo there exist an integer $m\\ge 1$ and polynomials $p_0(z),p_1(z),\\ldots,p_m(z)\\in\\mathbb{Q}[z]$, with $p_0(z)\\ne 0$ and $p_i(z)\\ne 0$ for at least one $1\\le i\\le m$, such that\n$$\n\\sum_{i=0}^{m}p_i(z)A\\!\\left(z^{2^i}\\right)=0\n\\qquad\\text{in }\\mathbb{Q}[[z]]?\n$$",
+          "title": "Does Cloitre’s V-toothpick generating function satisfy a dyadic Mahler equation?",
+          "value": "Determines whether the cumulative counts from this honeycomb growth admit a single finite relation among their generating series at powers of two."
+        },
+        "zh": {
+          "statement": "设 $a(n)$ 为下述 V 形牙签生长在第 $n$ 轮结束时的累计件数，并令 $a(0)=0$。定义普通生成函数\n$$\nA(z)=\\sum_{n\\ge 0}a(n)z^n.\n$$\n是否存在整数 $m\\ge 1$ 和多项式 $p_0(z),p_1(z),\\ldots,p_m(z)\\in\\mathbb{Q}[z]$，使得 $p_0(z)\\ne 0$，并且至少有一个 $1\\le i\\le m$ 满足 $p_i(z)\\ne 0$，且下式作为形式幂级数恒等式成立？\n$$\n\\sum_{i=0}^{m}p_i(z)A\\!\\left(z^{2^i}\\right)=0\n\\qquad\\text{在 }\\mathbb{Q}[[z]]\\text{ 中}.\n$$",
+          "title": "Cloitre 的 V 形牙签序列生成函数是否满足二幂 Mahler 方程？",
+          "value": "判定这一蜂窝生长过程的累计计数生成函数在二幂代换下是否满足一个有限的多项式系数线性关系。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Benoît Cloitre"
+        ],
+        "locator": "Section Nine, page thirty, the generating-function equation subquestion in the paragraph on recurrences and computational complexity. 第九节第三十页，讨论递推和计算复杂度的段落中关于生成函数方程的子问。",
+        "path": "README.md",
+        "prior_credit": "Benoît Cloitre asked the generating-function question. Omar E. Pol introduced the V-toothpick sequence. 此生成函数问题由 Benoît Cloitre 提出，V 形牙签序列由 Omar E. Pol 引入。",
+        "revision": "9c7c9666fb7b8956d14c4f236706a0e6719ca17f",
+        "sha256": "dab5a758caae7b1cb7633af62c49eef7ab4707b42c6369e05cbf73a126ae3599"
+      },
+      "state": "preparing",
+      "target_digest": "24ae476b9f26e4c46b946248c6d7d795d97ec07bf09333cb50c320a72e34a979"
+    }
+  }
 }
