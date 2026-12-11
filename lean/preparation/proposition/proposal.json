@@ -1,0 +1,105 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Use the whole honeycomb lattice with vertices of two types, $A(x,y)$ and $B(x,y)$, for $x,y\\in\\mathbb{Z}$. The neighbors of $A(x,y)$ are $B(x,y)$, $B(x-1,y)$ and $B(x,y-1)$.\n\nAt time zero, only the seed $A(0,0)$ is born. Each newly born vertex makes its proposals simultaneously at the next time, then never proposes again. The seed proposes to $B(0,0)$ and $B(-1,0)$. Every other newborn proposes to all three of its neighbors. An intact vertex receiving exactly one proposal is born, and an intact vertex receiving two or more proposals is permanently blocked. Vertices that have already been born or blocked ignore subsequent proposals.",
+      "id": "lattice-and-seed",
+      "lean_fragment": "  let Vertex := ℤ × ℤ × Bool\n  let seed : Vertex := (0, 0, false)\n  let omittedNeighbor : Vertex := (0, -1, true)\n  let neighbors : Vertex → List Vertex := fun v =>\n    let (x, y, color) := v\n    match color with\n    | false => [(x, y, true), (x - 1, y, true), (x, y - 1, true)]\n    | true => [(x, y, false), (x + 1, y, false), (x, y + 1, false)]",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At time zero, only the seed $A(0,0)$ is born. Each newly born vertex makes its proposals simultaneously at the next time, then never proposes again. The seed proposes to $B(0,0)$ and $B(-1,0)$. Every other newborn proposes to all three of its neighbors. An intact vertex receiving exactly one proposal is born, and an intact vertex receiving two or more proposals is permanently blocked. Vertices that have already been born or blocked ignore subsequent proposals.",
+      "id": "synchronous-first-touch",
+      "lean_fragment": "  -- Zero denotes intact, one denotes newly born, and two denotes inactive.\n  let state : ℕ → Vertex → ℕ :=\n    Nat.rec (motive := fun _ => Vertex → ℕ)\n      (fun v => if v = seed then 1 else 0)\n      (fun _ previous v =>\n        if previous v = 0 then\n          let proposals := (neighbors v).filter (fun u =>\n            decide (previous u = 1 ∧ (u ≠ seed ∨ v ≠ omittedNeighbor)))\n          if proposals.length = 0 then 0 else if proposals.length = 1 then 1 else 2\n        else 2)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $n\\ge 1$, the number of pieces added in round $n$ is the number of vertices born at time $n-1$. Thus $a(n)$ counts the births at times $0,\\ldots,n-1$. The series identity asks for equality of every coefficient over characteristic zero. Rational polynomial coefficients are equivalent to integer polynomial coefficients by clearing denominators.",
+      "id": "cumulative-count",
+      "lean_fragment": "  -- Each edge changes either integer coordinate by at most one.\n  let births : ℕ → ℕ := fun t =>\n    let coordinates : Finset ℤ := Finset.Icc (-(t : ℤ)) (t : ℤ)\n    Finset.sum coordinates (fun x =>\n      Finset.sum coordinates (fun y =>\n        (if state t (x, y, false) = 1 then 1 else 0) +\n        (if state t (x, y, true) = 1 then 1 else 0)))\n  let a : ℕ → ℕ := fun n => Finset.sum (Finset.range n) births",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $a(n)$ be the total number of pieces after $n$ rounds of the V-toothpick growth described below, with $a(0)=0$. Define the ordinary generating series\n$$\nA(z)=\\sum_{n\\ge 0} a(n)z^n.\n$$\nDo there exist an integer $m\\ge 1$ and polynomials $p_0(z),p_1(z),\\ldots,p_m(z)\\in\\mathbb{Q}[z]$, with $p_0(z)\\ne 0$ and $p_i(z)\\ne 0$ for at least one $1\\le i\\le m$, such that\n$$\n\\sum_{i=0}^{m}p_i(z)A\\!\\left(z^{2^i}\\right)=0\n\\qquad\\text{in }\\mathbb{Q}[[z]]?\n$$",
+      "id": "ordinary-series-and-substitution",
+      "lean_fragment": "  let a : ℕ → ℕ := fun n => Finset.sum (Finset.range n) births\n  let dilatedCoeff : ℕ → ℕ → ℚ := fun i n =>\n    let stride : ℕ := 2 ^ i\n    if n % stride = 0 then (a (n / stride) : ℚ) else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Do there exist an integer $m\\ge 1$ and polynomials $p_0(z),p_1(z),\\ldots,p_m(z)\\in\\mathbb{Q}[z]$, with $p_0(z)\\ne 0$ and $p_i(z)\\ne 0$ for at least one $1\\le i\\le m$, such that\n$$\n\\sum_{i=0}^{m}p_i(z)A\\!\\left(z^{2^i}\\right)=0\n\\qquad\\text{in }\\mathbb{Q}[[z]]?\n$$",
+      "id": "finite-nontrivial-witnesses",
+      "lean_fragment": "  ∃ (m : ℕ) (p : ℕ → Polynomial ℚ),\n    1 ≤ m ∧ p 0 ≠ 0 ∧ (∃ i : ℕ, 1 ≤ i ∧ i ≤ m ∧ p i ≠ 0) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Do there exist an integer $m\\ge 1$ and polynomials $p_0(z),p_1(z),\\ldots,p_m(z)\\in\\mathbb{Q}[z]$, with $p_0(z)\\ne 0$ and $p_i(z)\\ne 0$ for at least one $1\\le i\\le m$, such that\n$$\n\\sum_{i=0}^{m}p_i(z)A\\!\\left(z^{2^i}\\right)=0\n\\qquad\\text{in }\\mathbb{Q}[[z]]?\n$$",
+      "id": "all-coefficient-identity",
+      "lean_fragment": "  ∃ (m : ℕ) (p : ℕ → Polynomial ℚ),\n    1 ≤ m ∧ p 0 ≠ 0 ∧ (∃ i : ℕ, 1 ≤ i ∧ i ≤ m ∧ p i ≠ 0) ∧\n      ∀ n : ℕ,\n        Finset.sum (Finset.range (m + 1)) (fun i =>\n          Finset.sum (Finset.range (n + 1)) (fun j =>\n            (p i).coeff j * dilatedCoeff i (n - j))) = 0",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-9c7c9666fb7b8956d14c4f236706a0e6719ca17f",
+  "reading": {
+    "en": {
+      "contribution": "The registered proposition specifies a finite family of rational polynomials with a nonzero coefficient on the original series and on a substituted series, and requires their relation to hold at every degree of the formal power series.",
+      "credit": "Benoît Cloitre posed this generating function question in Section Nine of his paper. Omar E. Pol introduced the V-toothpick sequence, which supplies the counting sequence for Cloitre’s question.",
+      "motivation": "The dyadic geometry of honeycomb growth gives an explicit infinite expansion for the cumulative counting series. Cloitre asks whether the entire series can instead be characterized by a finite linear relation among its successive substitutions at powers of two.",
+      "statement": "Let $a(n)$ be the total number of pieces after $n$ rounds of the V-toothpick growth described below, with $a(0)=0$. Define the ordinary generating series\n$$\nA(z)=\\sum_{n\\ge 0} a(n)z^n.\n$$\nDo there exist an integer $m\\ge 1$ and polynomials $p_0(z),p_1(z),\\ldots,p_m(z)\\in\\mathbb{Q}[z]$, with $p_0(z)\\ne 0$ and $p_i(z)\\ne 0$ for at least one $1\\le i\\le m$, such that\n$$\n\\sum_{i=0}^{m}p_i(z)A\\!\\left(z^{2^i}\\right)=0\n\\qquad\\text{in }\\mathbb{Q}[[z]]?\n$$",
+      "title": "Does Cloitre’s V-toothpick generating function satisfy a dyadic Mahler equation?"
+    },
+    "zh": {
+      "contribution": "本题询问是否存在有限个有理多项式，使未代换的生成函数和至少一个代换项的乘子非零，并使线性关系在每一个次数上成立。",
+      "credit": "Benoît Cloitre 在论文第九节提出这项生成函数问题。Omar E. Pol 引入了该问题所用的 V 形牙签序列。",
+      "motivation": "蜂窝格生长的二幂结构给出了累计计数生成函数的无穷和展开。克卢瓦特进一步询问，整个生成函数能否与其有限个二幂代换满足一条多项式系数线性方程。",
+      "statement": "设 $a(n)$ 为下述 V 形牙签生长在第 $n$ 轮结束时的累计件数，并令 $a(0)=0$。定义普通生成函数\n$$\nA(z)=\\sum_{n\\ge 0}a(n)z^n.\n$$\n是否存在整数 $m\\ge 1$ 和多项式 $p_0(z),p_1(z),\\ldots,p_m(z)\\in\\mathbb{Q}[z]$，使得 $p_0(z)\\ne 0$，并且至少有一个 $1\\le i\\le m$ 满足 $p_i(z)\\ne 0$，且下式作为形式幂级数恒等式成立？\n$$\n\\sum_{i=0}^{m}p_i(z)A\\!\\left(z^{2^i}\\right)=0\n\\qquad\\text{在 }\\mathbb{Q}[[z]]\\text{ 中}.\n$$",
+      "title": "Cloitre 的 V 形牙签序列生成函数是否满足二幂 Mahler 方程？"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-092101-36E9-CloitreVToothpickGeneratingFunctionMahlerEquation",
+  "review_scope": {
+    "boundary_cases": "At time zero the seed is the sole birth. Zero rounds give an empty range. Substitution of exponent one recovers the ordinary series. Convolution includes both end indices and the range over substitutions includes the highest indexed term.",
+    "correspondence": {
+      "conclusion": "The proposition asserts that all coefficients of the indicated linear combination vanish for the same family of polynomials, including the coefficient of degree zero.",
+      "correspondence": "The Lean state recursion implements first touch. The cumulative count gives the ordinary series, the divisibility test gives its substituted coefficients, and the inner finite sum is the coefficient of a polynomial times the substituted series.",
+      "definitions": "Section One and Theorem One define the cumulative count and ordinary series. The graph coordinates and synchronous growth are taken from Section Two, Definition Three and Lemma Five, with a fixed orientation of the first piece.",
+      "hypotheses": "The cumulative series is fixed by whole-lattice growth from the specified seed. The witnesses are a positive order and one finite family of rational polynomials, with nonzero coefficients on the original series and at least one positive substitution.",
+      "reviewer": "site-review-WITtatWq_2VieRWWrT_LfgH9WVvGn7bC-BcXAvq2x_k",
+      "scope": "The proposition registers the affirmative existence statement for a single author-posed subquestion. The question in the same sentence about algorithmic complexity is recorded separately. The prefix correction statement on the same page has its own permanent problem number.",
+      "source_statement": "Section Nine on page thirty explicitly asks whether a nontrivial linear equation with polynomial coefficients relates the cumulative counting series to finitely many of its dyadic substitutions."
+    },
+    "dependencies": "The match uses the finite propagation of the local adjacency rule, the placement to birth correspondence in Lemma Five, and formal coefficient arithmetic. The Lean target imports Mathlib. The prefix result and the extraction algorithm are outside the dependencies for this correspondence.",
+    "domains": "Both coordinate axes range over all integers, the vertex tag selects one of two colors, and time and degree range over the naturals including zero. Rational polynomials give the characteristic zero existence question because the coefficient constraints have integer entries.",
+    "nonvacuity": "The startup gives a zero constant term and a linear term with coefficient one. The series is nonzero. A single nonzero polynomial times this series is nonzero, and the explicit guards require a genuine relation with at least two terms.",
+    "preparer": "site-publication-9c7c9666fb7b8956d14c4f236706a0e6719ca17f",
+    "reviewer": "site-review-WITtatWq_2VieRWWrT_LfgH9WVvGn7bC-BcXAvq2x_k",
+    "source_sha256": "dab5a758caae7b1cb7633af62c49eef7ab4707b42c6369e05cbf73a126ae3599",
+    "target_digest": "24ae476b9f26e4c46b946248c6d7d795d97ec07bf09333cb50c320a72e34a979"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Benoît Cloitre"
+    ],
+    "locator": "Section Nine, page thirty, the generating-function equation subquestion in the paragraph on recurrences and computational complexity. 第九节第三十页，讨论递推和计算复杂度的段落中关于生成函数方程的子问。",
+    "path": "README.md",
+    "prior_credit": "Benoît Cloitre asked the generating-function question. Omar E. Pol introduced the V-toothpick sequence. 此生成函数问题由 Benoît Cloitre 提出，V 形牙签序列由 Omar E. Pol 引入。",
+    "revision": "9c7c9666fb7b8956d14c4f236706a0e6719ca17f",
+    "sha256": "dab5a758caae7b1cb7633af62c49eef7ab4707b42c6369e05cbf73a126ae3599"
+  },
+  "source_digest": "dab5a758caae7b1cb7633af62c49eef7ab4707b42c6369e05cbf73a126ae3599",
+  "sources": {
+    "README.md": {
+      "sha256": "dab5a758caae7b1cb7633af62c49eef7ab4707b42c6369e05cbf73a126ae3599"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  let Vertex := ℤ × ℤ × Bool\n  let seed : Vertex := (0, 0, false)\n  let omittedNeighbor : Vertex := (0, -1, true)\n  let neighbors : Vertex → List Vertex := fun v =>\n    let (x, y, color) := v\n    match color with\n    | false => [(x, y, true), (x - 1, y, true), (x, y - 1, true)]\n    | true => [(x, y, false), (x + 1, y, false), (x, y + 1, false)]\n  -- Zero denotes intact, one denotes newly born, and two denotes inactive.\n  let state : ℕ → Vertex → ℕ :=\n    Nat.rec (motive := fun _ => Vertex → ℕ)\n      (fun v => if v = seed then 1 else 0)\n      (fun _ previous v =>\n        if previous v = 0 then\n          let proposals := (neighbors v).filter (fun u =>\n            decide (previous u = 1 ∧ (u ≠ seed ∨ v ≠ omittedNeighbor)))\n          if proposals.length = 0 then 0 else if proposals.length = 1 then 1 else 2\n        else 2)\n  -- Each edge changes either integer coordinate by at most one.\n  let births : ℕ → ℕ := fun t =>\n    let coordinates : Finset ℤ := Finset.Icc (-(t : ℤ)) (t : ℤ)\n    Finset.sum coordinates (fun x =>\n      Finset.sum coordinates (fun y =>\n        (if state t (x, y, false) = 1 then 1 else 0) +\n        (if state t (x, y, true) = 1 then 1 else 0)))\n  let a : ℕ → ℕ := fun n => Finset.sum (Finset.range n) births\n  let dilatedCoeff : ℕ → ℕ → ℚ := fun i n =>\n    let stride : ℕ := 2 ^ i\n    if n % stride = 0 then (a (n / stride) : ℚ) else 0\n  ∃ (m : ℕ) (p : ℕ → Polynomial ℚ),\n    1 ≤ m ∧ p 0 ≠ 0 ∧ (∃ i : ℕ, 1 ≤ i ∧ i ≤ m ∧ p i ≠ 0) ∧\n      ∀ n : ℕ,\n        Finset.sum (Finset.range (m + 1)) (fun i =>\n          Finset.sum (Finset.range (n + 1)) (fun j =>\n            (p i).coeff j * dilatedCoeff i (n - j))) = 0\n",
+    "state": "preparing",
+    "target_digest": "24ae476b9f26e4c46b946248c6d7d795d97ec07bf09333cb50c320a72e34a979"
+  },
+  "target_id": "proposition"
+}

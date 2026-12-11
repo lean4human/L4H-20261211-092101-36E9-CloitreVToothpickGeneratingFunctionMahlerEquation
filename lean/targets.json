@@ -24,6 +24,30 @@
           "value": "判定这一蜂窝生长过程的累计计数生成函数在二幂代换下是否满足一个有限的多项式系数线性关系。"
         }
       },
+      "review": {
+        "boundary_cases": "At time zero the seed is the sole birth. Zero rounds give an empty range. Substitution of exponent one recovers the ordinary series. Convolution includes both end indices and the range over substitutions includes the highest indexed term.",
+        "correspondence": {
+          "conclusion": "The proposition asserts that all coefficients of the indicated linear combination vanish for the same family of polynomials, including the coefficient of degree zero.",
+          "correspondence": "The Lean state recursion implements first touch. The cumulative count gives the ordinary series, the divisibility test gives its substituted coefficients, and the inner finite sum is the coefficient of a polynomial times the substituted series.",
+          "definitions": "Section One and Theorem One define the cumulative count and ordinary series. The graph coordinates and synchronous growth are taken from Section Two, Definition Three and Lemma Five, with a fixed orientation of the first piece.",
+          "hypotheses": "The cumulative series is fixed by whole-lattice growth from the specified seed. The witnesses are a positive order and one finite family of rational polynomials, with nonzero coefficients on the original series and at least one positive substitution.",
+          "reviewer": "site-review-WITtatWq_2VieRWWrT_LfgH9WVvGn7bC-BcXAvq2x_k",
+          "scope": "The proposition registers the affirmative existence statement for a single author-posed subquestion. The question in the same sentence about algorithmic complexity is recorded separately. The prefix correction statement on the same page has its own permanent problem number.",
+          "source_statement": "Section Nine on page thirty explicitly asks whether a nontrivial linear equation with polynomial coefficients relates the cumulative counting series to finitely many of its dyadic substitutions."
+        },
+        "dependencies": "The match uses the finite propagation of the local adjacency rule, the placement to birth correspondence in Lemma Five, and formal coefficient arithmetic. The Lean target imports Mathlib. The prefix result and the extraction algorithm are outside the dependencies for this correspondence.",
+        "domains": "Both coordinate axes range over all integers, the vertex tag selects one of two colors, and time and degree range over the naturals including zero. Rational polynomials give the characteristic zero existence question because the coefficient constraints have integer entries.",
+        "evidence": {
+          "audit_sha256": "775a7147db09ea26fd41cbcb20a82599a085714ac443b6fe141114180af2d3dd",
+          "owner_pull_request": 1,
+          "proposal_sha256": "fd69bfcf85e698915bdf48a240ea313bd2ba8fbd7406e1de4f8b69fe84bc7adb"
+        },
+        "nonvacuity": "The startup gives a zero constant term and a linear term with coefficient one. The series is nonzero. A single nonzero polynomial times this series is nonzero, and the explicit guards require a genuine relation with at least two terms.",
+        "preparer": "site-publication-9c7c9666fb7b8956d14c4f236706a0e6719ca17f",
+        "reviewer": "site-review-WITtatWq_2VieRWWrT_LfgH9WVvGn7bC-BcXAvq2x_k",
+        "source_sha256": "dab5a758caae7b1cb7633af62c49eef7ab4707b42c6369e05cbf73a126ae3599",
+        "target_digest": "24ae476b9f26e4c46b946248c6d7d795d97ec07bf09333cb50c320a72e34a979"
+      },
       "source": {
         "authors": [
           "Benoît Cloitre"
@@ -34,7 +58,7 @@
         "revision": "9c7c9666fb7b8956d14c4f236706a0e6719ca17f",
         "sha256": "dab5a758caae7b1cb7633af62c49eef7ab4707b42c6369e05cbf73a126ae3599"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "24ae476b9f26e4c46b946248c6d7d795d97ec07bf09333cb50c320a72e34a979"
     }
   }
